@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>競馬仮想投票 交流プラットフォーム</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>🏇 競馬仮想投票</h1>
+  <div id="userBox"></div>
+</header>
+
+<main id="authView" hidden>
+  <div class="card">
+    <div class="tabs">
+      <button id="tabRegister" class="tab active">アカウント登録</button>
+      <button id="tabLogin" class="tab">ログイン</button>
+    </div>
+    <form id="registerForm">
+      <label>ニックネーム <input name="nickname" required maxlength="30"></label>
+      <label>メールアドレス <input name="email" type="email" required></label>
+      <label>パスワード（8文字以上） <input name="password" type="password" required minlength="8"></label>
+      <label>自己紹介（任意） <textarea name="bio" maxlength="200"></textarea></label>
+      <button type="submit" class="primary">登録して始める（100,000pt付与）</button>
+    </form>
+    <form id="loginForm" hidden>
+      <label>メールアドレス <input name="email" type="email" required></label>
+      <label>パスワード <input name="password" type="password" required></label>
+      <button type="submit" class="primary">ログイン</button>
+    </form>
+    <p id="authError" class="error"></p>
+    <p class="note">お金は使いません。実際の競馬に仮想ポイントで投票して、みんなと予想を競う交流プラットフォームです。</p>
+  </div>
+</main>
+
+<main id="appView" hidden>
+  <nav class="mainTabs">
+    <button data-view="races" class="active">レース</button>
+    <button data-view="feed">予想フィード</button>
+    <button data-view="ranking">ランキング</button>
+    <button data-view="mypage">マイページ</button>
+  </nav>
+
+  <section id="view-races">
+    <div class="row">
+      <button id="dateToday" class="chip active">今日</button>
+      <button id="dateTomorrow" class="chip">明日</button>
+      <span id="lastUpdated" class="note"></span>
+      <button id="refreshBtn" class="chip">↻ 更新</button>
+    </div>
+    <div id="raceList"></div>
+    <div id="raceDetail"></div>
+  </section>
+
+  <section id="view-feed" hidden>
+    <div class="card">
+      <textarea id="postBody" placeholder="予想や感想を投稿しよう" maxlength="1000"></textarea>
+      <button id="postBtn" class="primary">投稿する</button>
+    </div>
+    <div id="feedList"></div>
+  </section>
+
+  <section id="view-ranking" hidden>
+    <div class="row">
+      <button id="rankBalance" class="chip active">残高順</button>
+      <button id="rankRecovery" class="chip">回収率順</button>
+    </div>
+    <div id="rankingList"></div>
+  </section>
+
+  <section id="view-mypage" hidden>
+    <div id="profileBox" class="card"></div>
+    <h3>投票履歴</h3>
+    <div id="myBets"></div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"dependencies":{},"description":"実際の競馬に仮想ポイントで投票できる公開Webサービス版 交流プラットフォーム","engines":{"node":">=22.5.0"},"license":"MIT","main":"src/server.js","name":"keiba-virtual-public","scripts":{"dev":"node --watch src/server.js","start":"node src/server.js"},"type":"commonjs","version":"1.0.0"}

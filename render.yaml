@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: keiba-virtual-public
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      # Data lives in Turso (libSQL cloud), NOT on this service's disk,
+      # so no persistent disk is needed and the free plan is fine.
+      # Fill these two in the Render dashboard (Environment tab) with the
+      # values from your Turso database — they are intentionally not
+      # committed to this file.
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+    # No disk: section on purpose. The app's local disk is ephemeral;
+    # all persistent data is in Turso. DATA_DIR is only used for the
+    # local-development fallback when the Turso variables are unset.

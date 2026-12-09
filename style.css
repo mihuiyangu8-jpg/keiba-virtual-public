@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0f2e1d; color: #1c1c1c; }
+header { background: #0b3d22; color: #f5d76e; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+header h1 { font-size: 18px; margin: 0; }
+header #userBox { color: #fff; font-size: 13px; }
+header button { margin-left: 8px; }
+main { max-width: 860px; margin: 0 auto; padding: 12px; }
+.card, .raceCard, .postCard, .betCard { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+label { display: block; margin: 10px 0; font-size: 14px; }
+input, textarea, select { width: 100%; padding: 8px; border: 1px solid #bbb; border-radius: 6px; margin-top: 4px; font-size: 15px; }
+textarea { min-height: 64px; }
+button { cursor: pointer; border: 1px solid #0b3d22; background: #fff; color: #0b3d22; border-radius: 6px; padding: 6px 12px; font-size: 14px; }
+button.primary { background: #0b3d22; color: #f5d76e; width: 100%; padding: 10px; font-weight: bold; }
+button.active, .chip.active, .tab.active { background: #0b3d22; color: #f5d76e; }
+.tabs, .mainTabs, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mainTabs { background: #fff; border-radius: 10px; padding: 8px; margin-bottom: 6px; }
+.mainTabs button { flex: 1; }
+.error { color: #c00; min-height: 1em; }
+.note { color: #eee; font-size: 12px; }
+.card .note { color: #666; }
+section .note { color: #444; }
+.raceCard { cursor: pointer; }
+.raceCard:hover { outline: 2px solid #f5d76e; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border-bottom: 1px solid #ddd; padding: 5px 6px; text-align: left; }
+tr.selected td { background: #fff3c4; }
+.badge { background: #eee; border-radius: 8px; padding: 1px 7px; font-size: 12px; }
+.won { color: #0a7a2f; font-weight: bold; }
+.lost { color: #999; }
+.pending { color: #b8860b; }
+small { color: #666; }
+.commentBox { border-top: 1px solid #eee; margin-top: 8px; padding-top: 8px; }
