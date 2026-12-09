@@ -110,7 +110,7 @@ async function handleApi(req, res, url) {
     const rows = await db.all('SELECT * FROM races WHERE date = ? ORDER BY venue, race_no', date);
     return sendJson(res, 200, { date, races: rows.map(raceRow) });
   }
-  const raceMatch = p.match(/^\/api\/races\/(\d{12})$/);
+  const raceMatch = p.match(/^\/api\/races\/(\d{10,14})$/);
   if (raceMatch && method === 'GET') {
     const r = await db.get('SELECT * FROM races WHERE id = ?', raceMatch[1]);
     if (!r) return sendJson(res, 404, { error: 'レースが見つかりません' });
@@ -233,7 +233,7 @@ async function handleApi(req, res, url) {
       Number(postCommentsMatch[1]), user.id, String(body).slice(0, 500), new Date().toISOString());
     return sendJson(res, 201, { ok: true });
   }
-  const raceCommentsMatch = p.match(/^\/api\/races\/(\d{12})\/comments$/);
+  const raceCommentsMatch = p.match(/^\/api\/races\/(\d{10,14})\/comments$/);
   if (raceCommentsMatch && method === 'POST') {
     const { body } = await readBody(req);
     if (!body || !String(body).trim()) return sendJson(res, 400, { error: 'コメントを入力してください' });
