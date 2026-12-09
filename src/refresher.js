@@ -16,6 +16,14 @@ let running = false;
 let lastFullAt = 0;
 const FULL_INTERVAL_MS = 30 * 60 * 1000;
 
+const status = {
+  lastRunAt: null,
+  lastRunError: null,
+  lastFullAt: null,
+  lastFull: null, // { date, meetings, races, entries } of the most recent full fetch
+};
+function getStatus() { return { ...status }; }
+
 function jstDate(offsetDays = 0) {
   const now = new Date(Date.now() + 9 * 60 * 60 * 1000 + offsetDays * 24 * 60 * 60 * 1000);
   return now.toISOString().slice(0, 10);
@@ -49,16 +57,17 @@ function upsertEntry(e) {
 
 async function fullFetch(dateStr) {
   let raceCount = 0;
-  const meetings = await keiba.discoverMeetingIds(dateStr);
-  for (const meetingId of meetings) {
+  let entryCount = 0;
+  const meetings = await keiba.discoverMeetings(dateStr);
+  for (const meeting of meetings) {
     let raceIds = [];
-    try { raceIds = await keiba.discoverRaceIds(meetingId); } catch { continue; }
+    try { raceIds = await keiba.discoverRaceIds(meeting); } catch { continue; }
     for (const raceId of raceIds) {
       try {
         const card = await keiba.fetchRaceCard(raceId);
-        const meta = keiba.raceMetaFromId(raceId, dateStr);
+        const meta = keiba.raceMetaFromId(raceId);
         await upsertRace({
-          id: raceId, date: dateStr, venue: meta.venue, race_no: meta.raceNo,
+          id: raceId, date: dateStr, venue: meeting.venue || meta.venue, race_no: meta.raceNo,
           name: card.name || '', post_time: card.postTime || '',
           distance: card.distance || '', surface: card.surface || '',
           updated_at: new Date().toISOString(),
@@ -69,11 +78,14 @@ async function fullFetch(dateStr) {
             horse_name: e.horseName || '', jockey: e.jockey || '',
             win_odds: 0, place_odds: 0, popularity: 0,
           });
+          entryCount++;
         }
         raceCount++;
       } catch { /* one bad race page must not stop the whole pass */ }
     }
   }
+  status.lastFull = { date: dateStr, meetings: meetings.length, races: raceCount, entries: entryCount };
+  console.log(`[refresher] full fetch ${dateStr}: meetings=${meetings.length} races=${raceCount} entries=${entryCount}`);
   return raceCount;
 }
 
@@ -107,21 +119,25 @@ async function refreshOddsAndResults(dateStr) {
 async function refreshOnce(forceFull = false) {
   if (running) return { skipped: true };
   running = true;
+  status.lastRunAt = new Date().toISOString();
   try {
     const today = jstDate(0);
     const tomorrow = jstDate(1);
     if (forceFull || Date.now() - lastFullAt > FULL_INTERVAL_MS) {
-      await fullFetch(today).catch(() => 0);
-      await fullFetch(tomorrow).catch(() => 0);
+      await fullFetch(today).catch((e) => { console.error('[refresher] full fetch (today) failed:', e && e.message || e); return 0; });
+      await fullFetch(tomorrow).catch((e) => { console.error('[refresher] full fetch (tomorrow) failed:', e && e.message || e); return 0; });
       lastFullAt = Date.now();
+      status.lastFullAt = new Date().toISOString();
     }
     await refreshOddsAndResults(today);
     // Settle anything that became finished earlier and still has pendings.
     const finished = await db.all("SELECT * FROM races WHERE status = 'finished'");
     for (const race of finished) await settleRace(race);
+    status.lastRunError = null;
     return { ok: true };
   } catch (e) {
-    return { ok: false, error: String(e && e.message || e) };
+    status.lastRunError = String(e && e.message || e);
+    return { ok: false, error: status.lastRunError };
   } finally {
     running = false;
   }
@@ -134,4 +150,4 @@ function startRefresher() {
   return timer;
 }
 
-module.exports = { startRefresher, refreshOnce, jstDate };
+module.exports = { startRefresher, refreshOnce, jstDate, getStatus };

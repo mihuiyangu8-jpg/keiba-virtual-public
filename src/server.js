@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const db = require('./db');
 const auth = require('./auth');
-const { startRefresher, refreshOnce, jstDate } = require('./refresher');
+const { startRefresher, refreshOnce, jstDate, getStatus } = require('./refresher');
+const keiba = require('./keiba');
 
 const PORT = process.env.PORT || 3000;
 if (!process.env.SESSION_SECRET) {
@@ -68,7 +69,7 @@ async function handleApi(req, res, url) {
   const p = url.pathname;
   const method = req.method;
 
-  if (p === '/health') return sendJson(res, 200, { ok: true, time: new Date().toISOString(), db: db.backend });
+  if (p === '/health') return sendJson(res, 200, { ok: true, time: new Date().toISOString(), db: db.backend, fetch: { keiba: keiba.getDiagnostics(), refresher: getStatus() } });
 
   // ---- auth ----
   if (p === '/api/register' && method === 'POST') {
