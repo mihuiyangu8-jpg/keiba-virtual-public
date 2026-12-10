@@ -1,5 +1,7 @@
 'use strict';
 let me = null;
+let guestMode = false;
+function requireLogin() { guestMode = false; renderAuth(); window.scrollTo(0, 0); }
 let currentDateOffset = 0;
 let currentRace = null;
 let selected = [];
@@ -21,16 +23,21 @@ async function init() {
   const { user } = await api('/api/me');
   me = user;
   renderAuth();
-  if (me) { loadRaces(); loadFeed(); loadRanking(); loadMyPage(); }
+  loadRaces();
+  if (me) { loadFeed(); loadRanking(); loadMyPage(); }
 }
 function renderAuth() {
-  $('authView').hidden = !!me;
-  $('appView').hidden = !me;
+  $('authView').hidden = !!me || guestMode;
+  $('appView').hidden = !me && !guestMode;
+  $('guestBar').hidden = !!me;
   $('userBox').innerHTML = me
     ? `${esc(me.nickname)} さん / 残高 ${fmt(me.balance)}pt <button id="logoutBtn">ログアウト</button>`
-    : '';
-  if (me) $('logoutBtn').onclick = async () => { await api('/api/logout', { method: 'POST' }); me = null; renderAuth(); };
+    : guestMode ? '<button id="guestLoginBtn">ログイン / 登録</button>' : '';
+  if (me) $('logoutBtn').onclick = async () => { await api('/api/logout', { method: 'POST' }); me = null; guestMode = false; renderAuth(); loadRaces(); };
+  if (!me && guestMode) $('guestLoginBtn').onclick = requireLogin;
 }
+$('guestBtn').onclick = () => { guestMode = true; renderAuth(); };
+$('guestRegisterBtn').onclick = requireLogin;
 
 // ---- auth forms ----
 $('tabRegister').onclick = () => { $('registerForm').hidden = false; $('loginForm').hidden = true; $('tabRegister').classList.add('active'); $('tabLogin').classList.remove('active'); };
@@ -51,6 +58,7 @@ $('loginForm').onsubmit = async (e) => {
 // ---- main tabs ----
 document.querySelectorAll('.mainTabs button').forEach((b) => {
   b.onclick = () => {
+    if (!me && b.dataset.view !== 'races') { requireLogin(); return; }
     document.querySelectorAll('.mainTabs button').forEach((x) => x.classList.remove('active'));
     b.classList.add('active');
     for (const v of ['races', 'feed', 'ranking', 'mypage']) $('view-' + v).hidden = v !== b.dataset.view;
@@ -97,13 +105,14 @@ async function openRace(raceId) {
         <td>${e.winOdds ? e.winOdds.toFixed(1) : '-'}</td><td>${e.popularity || '-'}</td>
         <td><button class="pickBtn" data-no="${e.horseNo}">選ぶ</button></td></tr>`).join('')}</tbody></table>
       <div id="betBox">
-        <div class="row">${Object.keys(TYPE_LABEL).map((t) => `<button class="chip betType ${t === betType ? 'active' : ''}" data-t="${t}">${TYPE_LABEL[t]}</button>`).join('')}</div>
+        ${!me ? `<p>このレースに投票するには登録が必要です（無料・100,000pt付与）。</p><button id="goRegisterBtn" class="primary">登録して投票する</button>`
+        : `<div class="row">${Object.keys(TYPE_LABEL).map((t) => `<button class="chip betType ${t === betType ? 'active' : ''}" data-t="${t}">${TYPE_LABEL[t]}</button>`).join('')}</div>
         <p>選択中: <b id="selectedText">なし</b>（${TYPE_LABEL[betType]}は${TYPE_SIZE[betType]}頭で1組）</p>
         <label>1点の金額（100pt単位）<input id="stakeInput" type="number" value="100" step="100" min="100"></label>
         <label>予想コメント（任意・フィードに共有する場合）<input id="betComment" type="text" maxlength="500"></label>
         <label><input type="checkbox" id="sharePost" checked style="width:auto"> この投票を予想フィードに投稿する</label>
         <button id="placeBetBtn" class="primary">仮想投票する</button>
-        <p id="betError" class="error"></p>
+        <p id="betError" class="error"></p>`}
       </div>
       <div class="commentBox">
         <h4>レース掲示板</h4>
@@ -114,8 +123,10 @@ async function openRace(raceId) {
     </div>`;
   document.querySelectorAll('.pickBtn').forEach((b) => { b.onclick = () => togglePick(Number(b.dataset.no)); });
   document.querySelectorAll('.betType').forEach((b) => { b.onclick = () => { betType = b.dataset.t; selected = []; openRace(raceId); }; });
-  $('placeBetBtn').onclick = placeBet;
+  if ($('goRegisterBtn')) $('goRegisterBtn').onclick = requireLogin;
+  if ($('placeBetBtn')) $('placeBetBtn').onclick = placeBet;
   $('raceCommentBtn').onclick = async () => {
+    if (!me) { requireLogin(); return; }
     const body = $('raceCommentInput').value.trim();
     if (!body) return;
     await api(`/api/races/${raceId}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
@@ -126,9 +137,10 @@ function togglePick(no) {
   if (selected.includes(no)) selected = selected.filter((n) => n !== no);
   else selected.push(no);
   document.querySelectorAll('#raceDetail tr[data-no]').forEach((tr) => tr.classList.toggle('selected', selected.includes(Number(tr.dataset.no))));
-  $('selectedText').textContent = selected.length ? selected.join(', ') : 'なし';
+  if ($('selectedText')) $('selectedText').textContent = selected.length ? selected.join(', ') : 'なし';
 }
 async function placeBet() {
+  if (!me) { requireLogin(); return; }
   const size = TYPE_SIZE[betType];
   if (selected.length === 0 || selected.length % size !== 0) {
     $('betError').textContent = `${TYPE_LABEL[betType]}は${size}頭ずつの組み合わせで選んでください（選択中 ${selected.length}頭）`;
@@ -148,6 +160,7 @@ async function placeBet() {
 
 // ---- feed ----
 $('postBtn').onclick = async () => {
+  if (!me) { requireLogin(); return; }
   const body = $('postBody').value.trim();
   if (!body) return;
   await api('/api/posts', { method: 'POST', body: JSON.stringify({ body }) });
@@ -164,7 +177,7 @@ async function loadFeed() {
       ${post.betId ? `<button class="copyBetBtn" data-id="${post.id}">この予想に乗る</button>` : ''}
       <div class="commentArea" id="comments-${post.id}"></div>
     </div>`).join('') : '<div class="card">投稿はまだありません</div>';
-  document.querySelectorAll('.likeBtn').forEach((b) => { b.onclick = async () => { await api(`/api/posts/${b.dataset.id}/like`, { method: 'POST' }); loadFeed(); }; });
+  document.querySelectorAll('.likeBtn').forEach((b) => { b.onclick = async () => { if (!me) { requireLogin(); return; } await api(`/api/posts/${b.dataset.id}/like`, { method: 'POST' }); loadFeed(); }; });
   document.querySelectorAll('.commentToggle').forEach((b) => { b.onclick = () => loadComments(Number(b.dataset.id)); });
   document.querySelectorAll('.copyBetBtn').forEach((b) => { b.onclick = () => copyBet(Number(b.dataset.id)); });
 }
@@ -181,6 +194,7 @@ async function loadComments(postId) {
   };
 }
 async function copyBet(postId) {
+  if (!me) { requireLogin(); return; }
   try {
     const { bet } = await api('/api/posts/bet-source?postId=' + postId);
     const stake = prompt(`この予想に乗ります。1点の金額（100pt単位）を入力してください`, String(bet.stakePerCombo));
@@ -224,6 +238,6 @@ async function loadMyPage() {
 }
 
 // Auto-refresh race info every 60 seconds.
-setInterval(() => { if (me && !$('view-races').hidden) { loadRaces(); if (currentRace) openRace(currentRace); } }, 60 * 1000);
+setInterval(() => { if (!$('view-races').hidden) { loadRaces(); if (currentRace) openRace(currentRace); } }, 60 * 1000);
 
 init().catch((e) => { $('authError').textContent = e.message; $('authView').hidden = false; });

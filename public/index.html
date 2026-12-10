@@ -3,7 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>競馬仮想投票 交流プラットフォーム</title>
+<title>競馬仮想投票 交流プラットフォーム｜お金を使わず実際の競馬に仮想ポイントで投票</title>
+<meta name="description" content="実際の中央競馬・地方競馬に仮想ポイント100,000ptで投票して、みんなと予想を競う無料の交流プラットフォーム。単勝・複勝・馬連・ワイド・3連複・3連単対応。オッズは1分ごとに自動更新、結果は実際の払戻金で自動精算。登録無料。">
+<meta name="keywords" content="競馬,仮想投票,競馬予想,地方競馬,中央競馬,無料,ポイント投票,予想交流,ランキング">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://keiba-virtual-public.onrender.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="競馬仮想投票 交流プラットフォーム">
+<meta property="og:title" content="競馬仮想投票 交流プラットフォーム｜お金を使わず実際の競馬に仮想投票">
+<meta property="og:description" content="実際の競馬に仮想ポイント100,000ptで投票して予想を競う無料の交流サイト。オッズは1分ごと更新、実際の払戻で自動精算。登録無料。">
+<meta property="og:url" content="https://keiba-virtual-public.onrender.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="競馬仮想投票 交流プラットフォーム">
+<meta name="twitter:description" content="お金を使わず実際の競馬に仮想ポイントで投票。みんなと予想を競う無料の交流サイト。">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"競馬仮想投票 交流プラットフォーム","url":"https://keiba-virtual-public.onrender.com/","description":"実際の中央競馬・地方競馬に仮想ポイントで投票して予想を競う無料の交流プラットフォーム。","inLanguage":"ja"}
+</script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -32,7 +47,21 @@
     </form>
     <p id="authError" class="error"></p>
     <p class="note">お金は使いません。実際の競馬に仮想ポイントで投票して、みんなと予想を競う交流プラットフォームです。</p>
+    <p><button id="guestBtn" class="chip">登録せずにレースを見る →</button></p>
   </div>
+
+  <section class="card" id="aboutSite">
+    <h2>競馬仮想投票 交流プラットフォームとは</h2>
+    <p>実際の中央競馬（JRA）と地方競馬（NAR）のレースに、仮想ポイントで投票して遊べる無料の交流サイトです。登録すると100,000ptがもらえ、そのポイントで本物のレースに投票します。お金は一切かかりません。</p>
+    <ul>
+      <li>券種は単勝・複勝・馬連・ワイド・3連複・3連単の6種類</li>
+      <li>オッズは1分ごとに自動更新、締切カウントダウン付き</li>
+      <li>結果が出たら実際の払戻金で自動精算</li>
+      <li>予想フィードで他の参加者の予想を見たり、自分の予想を投稿したりできます（気に入った予想にそのまま乗ることも可能）</li>
+      <li>残高と回収率のランキングで、みんなと予想の腕を競えます</li>
+    </ul>
+    <p>競馬予想の練習や、予想仲間との腕比べにどうぞ。登録はニックネームとメールアドレスだけで、無料です。</p>
+  </section>
 </main>
 
 <main id="appView" hidden>
@@ -44,6 +73,7 @@
   </nav>
 
   <section id="view-races">
+    <div id="guestBar" class="card" hidden>登録なしで見ています。投票・投稿・コピー投票をするには登録が必要です。 <button id="guestRegisterBtn" class="primary">登録する（無料・100,000pt付与）</button></div>
     <div class="row">
       <button id="dateToday" class="chip active">今日</button>
       <button id="dateTomorrow" class="chip">明日</button>
